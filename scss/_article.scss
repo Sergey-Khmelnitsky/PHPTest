@@ -1,0 +1,59 @@
+@use "variables" as *;
+
+.article-page {
+  &__header h1 {
+    margin: 0 0 0.5rem;
+    font-size: 2rem;
+    line-height: 1.2;
+  }
+
+  &__meta {
+    margin: 0 0 0.75rem;
+    color: $color-muted;
+    font-size: 0.9rem;
+  }
+
+  &__categories {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    list-style: none;
+    margin: 0 0 1.5rem;
+    padding: 0;
+    font-size: 0.875rem;
+  }
+
+  &__cover {
+    margin-bottom: 1.5rem;
+    border-radius: $radius;
+    overflow: hidden;
+    background: $color-media-bg;
+
+    img {
+      width: 100%;
+      max-height: 28rem;
+      object-fit: cover;
+    }
+  }
+
+  &__lead {
+    font-size: 1.05rem;
+    color: $color-lead;
+    margin: 0 0 1.25rem;
+  }
+
+  &__body {
+    font-size: 1rem;
+    margin-bottom: 2.5rem;
+  }
+}
+
+.related-section {
+  padding-top: 1.5rem;
+  border-top: 1px solid $color-border;
+
+  &__title {
+    margin: 0 0 1.25rem;
+    font-size: 1.15rem;
+  }
+}

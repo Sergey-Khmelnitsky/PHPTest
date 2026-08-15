@@ -1,0 +1,70 @@
+@use "variables" as *;
+
+.article-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.75rem;
+
+  @media (min-width: $bp-sm) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  @media (min-width: $bp-lg) {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.article-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+
+  &__media {
+    display: block;
+    margin-bottom: 0.85rem;
+    border-radius: $radius;
+    overflow: hidden;
+    background: $color-media-bg;
+    aspect-ratio: 16 / 10;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  &__title {
+    margin: 0 0 0.35rem;
+    font-size: 1.05rem;
+    line-height: 1.35;
+
+    a {
+      color: $color-text;
+
+      &:hover {
+        color: $color-brand;
+      }
+    }
+  }
+
+  &__meta {
+    margin: 0 0 0.5rem;
+    font-size: 0.8125rem;
+    color: $color-muted;
+  }
+
+  &__excerpt {
+    margin: 0 0 0.75rem;
+    font-size: 0.9rem;
+    color: $color-excerpt;
+    flex: 1;
+  }
+
+  &__more {
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+}

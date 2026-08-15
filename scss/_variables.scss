@@ -1,0 +1,27 @@
+$color-brand: #0d5c63;
+$color-brand-hover: #09464b;
+$color-text: #1a1a1a;
+$color-muted: #8a8a8a;
+$color-border: #e6e6e6;
+$color-bg: #ffffff;
+$color-excerpt: #555;
+$color-lead: #444;
+$color-media-bg: #f0f0f0;
+
+$container-width: 68rem;
+$radius: 0.35rem;
+$font-sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+
+$bp-sm: 640px;
+$bp-lg: 960px;
+
+:root {
+  --color-brand: #{$color-brand};
+  --color-brand-hover: #{$color-brand-hover};
+  --color-text: #{$color-text};
+  --color-muted: #{$color-muted};
+  --color-border: #{$color-border};
+  --color-bg: #{$color-bg};
+  --container: #{$container-width};
+  --radius: #{$radius};
+}

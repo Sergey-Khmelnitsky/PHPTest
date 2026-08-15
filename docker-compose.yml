@@ -33,5 +33,17 @@ services:
       retries: 12
       start_period: 15s
 
+  # Optional SCSS tooling:
+  # docker compose --profile tools run --rm node install
+  # docker compose --profile tools run --rm node run build:css
+  # docker compose --profile tools run --rm node run watch:css
+  node:
+    profiles: ["tools"]
+    image: node:20-alpine
+    working_dir: /app
+    volumes:
+      - .:/app
+    entrypoint: ["npm"]
+
 volumes:
   mysql_data:
