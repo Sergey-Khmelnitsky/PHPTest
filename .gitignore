@@ -1,5 +1,50 @@
+# Environment
 .env
+.env.local
+.env.*.local
+
+# Composer
 /vendor/
+
+# Smarty compile / cache
+/var/cache/
+/var/templates_c/
+/templates_c/
+
+# Node / SCSS build tools
+/node_modules/
+/npm-debug.log*
+/yarn-error.log*
+/.sass-cache/
+
+# Uploads (keep directory via .gitkeep if needed)
+/public/uploads/*
+!/public/uploads/.gitkeep
+
+# Logs
+*.log
+/logs/
+
+# OS
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# IDE / editors
 .idea/
 .vscode/
-*.log
+*.swp
+*.swo
+*~
+.project
+.settings/
+.classpath
+
+# PHPUnit / coverage
+/phpunit.xml
+/.phpunit.result.cache
+/coverage/
+/clover.xml
+
+# Docker
+*.pid
