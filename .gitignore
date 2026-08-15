@@ -45,8 +45,8 @@ Desktop.ini
 .classpath
 
 # PHPUnit / coverage
-/phpunit.xml
 /.phpunit.result.cache
+/.phpunit.cache/
 /coverage/
 /clover.xml
 

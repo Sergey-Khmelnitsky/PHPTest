@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="vendor/autoload.php"
+         colors="true"
+         cacheDirectory=".phpunit.cache">
+    <testsuites>
+        <testsuite name="Unit">
+            <directory>tests/Unit</directory>
+        </testsuite>
+        <testsuite name="E2E">
+            <directory>tests/E2E</directory>
+        </testsuite>
+    </testsuites>
+    <php>
+        <!-- Defaults for running inside the php Docker service (force overrides container .env) -->
+        <env name="APP_BASE_URL" value="http://127.0.0.1" force="true"/>
+        <env name="MYSQL_HOST" value="mysql" force="true"/>
+        <env name="MYSQL_PORT" value="3306" force="true"/>
+        <env name="MYSQL_DATABASE" value="blog" force="true"/>
+        <env name="MYSQL_USER" value="blog" force="true"/>
+        <env name="MYSQL_PASSWORD" value="blog" force="true"/>
+    </php>
+</phpunit>
