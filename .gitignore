@@ -10,6 +10,10 @@
 /var/cache/
 /var/templates_c/
 /templates_c/
+/var/smarty/compile/*
+!/var/smarty/compile/.gitkeep
+/var/smarty/cache/*
+!/var/smarty/cache/.gitkeep
 
 # Node / SCSS build tools
 /node_modules/

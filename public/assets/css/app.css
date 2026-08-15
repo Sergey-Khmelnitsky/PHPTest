@@ -1,0 +1,50 @@
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: system-ui, sans-serif;
+    line-height: 1.5;
+    color: #1a1a1a;
+    background: #fff;
+}
+
+a {
+    color: #0d5c63;
+}
+
+.site-header,
+.site-footer {
+    background: #0d5c63;
+    color: #fff;
+    padding: 1rem 1.5rem;
+}
+
+.site-header .brand {
+    color: #fff;
+    font-weight: 700;
+    text-decoration: none;
+    font-size: 1.25rem;
+}
+
+.site-main {
+    max-width: 60rem;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+}
+
+.site-footer {
+    text-align: center;
+    font-size: 0.875rem;
+}
+
+.ok {
+    color: #0a7a32;
+}
+
+.fail {
+    color: #b00020;
+}
