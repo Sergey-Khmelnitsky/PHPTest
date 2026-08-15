@@ -110,7 +110,7 @@ final class ApiE2ETest extends TestCase
         $this->assertSame('not_found', $json['error']['code']);
     }
 
-    public function testShowArticleIncrementsViews(): void
+    public function testShowArticleDoesNotIncrementViews(): void
     {
         $first = $this->http->get('/api/articles/singleton-only-article');
         $this->assertSame(200, $first->getStatusCode());
@@ -120,7 +120,7 @@ final class ApiE2ETest extends TestCase
         $this->assertSame(200, $second->getStatusCode());
         $views2 = HttpClient::json($second)['data']['views'];
 
-        $this->assertSame($views1 + 1, $views2);
+        $this->assertSame($views1, $views2);
     }
 
     public function testRelatedEmptyForSingleton(): void

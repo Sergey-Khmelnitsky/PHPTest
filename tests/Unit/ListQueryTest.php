@@ -53,15 +53,32 @@ final class ListQueryTest extends TestCase
     {
         yield 'bad sort' => [['sort' => 'hacked'], 'Invalid sort'];
         yield 'sql injection sort' => [['sort' => 'views; DROP TABLE'], 'Invalid sort'];
+        yield 'union sort' => [['sort' => 'published_at UNION SELECT'], 'Invalid sort'];
+        yield 'comment sort' => [['sort' => 'views--'], 'Invalid sort'];
+        yield 'subquery sort' => [['sort' => '(SELECT 1)'], 'Invalid sort'];
         yield 'bad order' => [['order' => 'sideways'], 'Invalid order'];
+        yield 'sql order' => [['order' => 'desc; DROP TABLE articles'], 'Invalid order'];
+        yield 'order boolean' => [['order' => 'true'], 'Invalid order'];
         yield 'page zero' => [['page' => 0], 'Invalid page'];
         yield 'page negative' => [['page' => -1], 'Invalid page'];
         yield 'page float string' => [['page' => '2.5'], 'Invalid page'];
         yield 'page empty' => [['page' => ''], 'Invalid page'];
         yield 'page alpha' => [['page' => 'abc'], 'Invalid page'];
+        yield 'page sql' => [['page' => '1 OR 1=1'], 'Invalid page'];
+        yield 'page array-like' => [['page' => '1; SELECT'], 'Invalid page'];
+        yield 'page above max' => [['page' => ListQuery::MAX_PAGE + 1], 'Invalid page'];
+        yield 'page int max' => [['page' => PHP_INT_MAX], 'Invalid page'];
         yield 'per_page zero' => [['per_page' => 0], 'Invalid per_page'];
         yield 'per_page 51' => [['per_page' => 51], 'Invalid per_page'];
         yield 'per_page empty' => [['per_page' => ''], 'Invalid per_page'];
         yield 'per_page float' => [['per_page' => '10.5'], 'Invalid per_page'];
+        yield 'per_page sql' => [['per_page' => '10; DROP'], 'Invalid per_page'];
+        yield 'per_page negative string' => [['per_page' => '-5'], 'Invalid per_page'];
+    }
+
+    public function testMaxPageAllowed(): void
+    {
+        $q = ListQuery::fromArray(['page' => (string) ListQuery::MAX_PAGE]);
+        $this->assertSame(ListQuery::MAX_PAGE, $q->page);
     }
 }

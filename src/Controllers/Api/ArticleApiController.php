@@ -49,9 +49,7 @@ final class ArticleApiController
             return;
         }
 
-        $repo->incrementViews((int) $article['id']);
-        $article['views'] = (int) $article['views'] + 1;
-
+        // API reads are idempotent: view counting happens only on HTML article pages.
         JsonResponse::send(['data' => $article]);
     }
 

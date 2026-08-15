@@ -14,6 +14,9 @@ final class ListQuery
     public const ORDER_ASC = 'asc';
     public const ORDER_DESC = 'desc';
 
+    public const MAX_PAGE = 1000;
+    public const MAX_PER_PAGE = 50;
+
     public readonly string $sort;
     public readonly string $order;
     public readonly int $page;
@@ -44,8 +47,8 @@ final class ListQuery
             throw new InvalidArgumentException('Invalid order. Allowed: asc, desc.');
         }
 
-        $page = self::parseBoundedInt($query['page'] ?? 1, 'page', 1, PHP_INT_MAX);
-        $perPage = self::parseBoundedInt($query['per_page'] ?? 10, 'per_page', 1, 50);
+        $page = self::parseBoundedInt($query['page'] ?? 1, 'page', 1, self::MAX_PAGE);
+        $perPage = self::parseBoundedInt($query['per_page'] ?? 10, 'per_page', 1, self::MAX_PER_PAGE);
 
         return new self($sort, $order, $page, $perPage);
     }
@@ -62,21 +65,22 @@ final class ListQuery
         } elseif (is_string($value) && $value !== '' && ctype_digit($value)) {
             $int = (int) $value;
         } else {
-            throw new InvalidArgumentException(
-                $field === 'per_page'
-                    ? 'Invalid per_page. Must be an integer between 1 and 50.'
-                    : 'Invalid page. Must be an integer >= 1.'
-            );
+            throw new InvalidArgumentException(self::invalidMessage($field));
         }
 
         if ($int < $min || $int > $max) {
-            throw new InvalidArgumentException(
-                $field === 'per_page'
-                    ? 'Invalid per_page. Must be an integer between 1 and 50.'
-                    : 'Invalid page. Must be an integer >= 1.'
-            );
+            throw new InvalidArgumentException(self::invalidMessage($field));
         }
 
         return $int;
+    }
+
+    private static function invalidMessage(string $field): string
+    {
+        if ($field === 'per_page') {
+            return 'Invalid per_page. Must be an integer between 1 and ' . self::MAX_PER_PAGE . '.';
+        }
+
+        return 'Invalid page. Must be an integer between 1 and ' . self::MAX_PAGE . '.';
     }
 }

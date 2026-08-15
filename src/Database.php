@@ -20,8 +20,12 @@ final class Database
 
         $host = getenv('MYSQL_HOST') ?: 'mysql';
         $db = getenv('MYSQL_DATABASE') ?: 'blog';
-        $user = getenv('MYSQL_USER') ?: 'blog';
-        $password = getenv('MYSQL_PASSWORD') ?: 'blog';
+        $user = getenv('MYSQL_USER');
+        $password = getenv('MYSQL_PASSWORD');
+
+        if (!is_string($user) || $user === '' || !is_string($password) || $password === '') {
+            throw new RuntimeException('Database configuration is incomplete.');
+        }
 
         try {
             self::$pdo = new PDO(
@@ -34,7 +38,7 @@ final class Database
                 ]
             );
         } catch (PDOException $e) {
-            throw new RuntimeException('Database connection failed: ' . $e->getMessage(), 0, $e);
+            throw new RuntimeException('Database connection failed.', 0, $e);
         }
 
         return self::$pdo;

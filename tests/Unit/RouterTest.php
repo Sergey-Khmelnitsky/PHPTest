@@ -80,4 +80,27 @@ final class RouterTest extends TestCase
         $this->assertSame('/api/categories/{slug}/articles', $match['pattern']);
         $this->assertSame('php', $match['params']['slug']);
     }
+
+    public function testSqlAndTraversalSlugsDoNotMatch(): void
+    {
+        $this->assertNull($this->router->match('GET', "/api/articles/foo' OR '1'='1"));
+        $this->assertNull($this->router->match('GET', '/api/articles/foo;drop-table'));
+        $this->assertNull($this->router->match('GET', '/api/articles/../categories'));
+        $this->assertNull($this->router->match('GET', '/api/articles/foo/bar'));
+        $this->assertNull($this->router->match('GET', '/category/php%00x'));
+    }
+
+    public function testHtmlRoutesMatchValidSlugs(): void
+    {
+        $this->router->get('/category/{slug}', static function (): void {});
+        $this->router->get('/article/{slug}', static function (): void {});
+
+        $category = $this->router->match('GET', '/category/php');
+        $this->assertNotNull($category);
+        $this->assertSame('php', $category['params']['slug']);
+
+        $article = $this->router->match('GET', '/article/singleton-only-article');
+        $this->assertNotNull($article);
+        $this->assertSame('singleton-only-article', $article['params']['slug']);
+    }
 }

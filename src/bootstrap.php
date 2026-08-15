@@ -6,7 +6,9 @@ use App\Database;
 
 $root = dirname(__DIR__);
 
-require $root . '/vendor/autoload.php';
+if (!class_exists(Database::class)) {
+    require $root . '/vendor/autoload.php';
+}
 
 $pdo = Database::connection();
 

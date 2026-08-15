@@ -160,6 +160,104 @@ final class ArticleRepositoryTest extends DatabaseTestCase
         }
     }
 
+    public function testLatestPublishedByCategoryIdsEmptyInput(): void
+    {
+        $this->assertSame([], $this->repo->latestPublishedByCategoryIds([], 3));
+        $this->assertSame([], $this->repo->latestPublishedByCategoryIds([1], 0));
+    }
+
+    public function testListForEmptyCategoryReturnsZeroItems(): void
+    {
+        $result = $this->repo->listPublished(
+            'empty-drafts',
+            ListQuery::fromArray(['per_page' => '10'])
+        );
+        $this->assertSame(0, $result['total']);
+        $this->assertSame([], $result['items']);
+    }
+
+    public function testTieBreakSameViewsUsesIdDesc(): void
+    {
+        $result = $this->repo->listPublished(
+            'php',
+            ListQuery::fromArray([
+                'sort' => 'views',
+                'order' => 'desc',
+                'per_page' => '50',
+            ])
+        );
+
+        $sameViews = array_values(array_filter(
+            $result['items'],
+            static fn (array $a): bool => $a['views'] === 333
+        ));
+
+        $this->assertCount(3, $sameViews);
+        $this->assertGreaterThan($sameViews[1]['id'], $sameViews[0]['id']);
+        $this->assertGreaterThan($sameViews[2]['id'], $sameViews[1]['id']);
+    }
+
+    public function testRelatedExcludesSelfAndFutureArticles(): void
+    {
+        $related = $this->repo->related('fullstack-php-mysql-docker', 3);
+        $this->assertNotEmpty($related);
+        $this->assertLessThanOrEqual(3, count($related));
+
+        $slugs = array_column($related, 'slug');
+        $this->assertNotContains('fullstack-php-mysql-docker', $slugs);
+        $this->assertNotContains('scheduled-article-tomorrow', $slugs);
+
+        $dates = array_column($related, 'published_at');
+        $sorted = $dates;
+        rsort($sorted);
+        $this->assertSame($sorted, $dates);
+    }
+
+    public function testRelatedForUnknownSlugIsEmpty(): void
+    {
+        $this->assertSame([], $this->repo->related('no-such-article-slug', 3));
+    }
+
+    public function testSqlInjectionInSlugDoesNotBreakQueries(): void
+    {
+        $payload = "php' OR '1'='1";
+        $this->assertNull($this->repo->findPublishedBySlug($payload));
+
+        $result = $this->repo->listPublished($payload, ListQuery::fromArray(['per_page' => '5']));
+        $this->assertSame(0, $result['total']);
+        $this->assertSame([], $result['items']);
+
+        // Tables still readable after malicious slug attempts.
+        $ok = $this->repo->listPublished('php', ListQuery::fromArray(['per_page' => '1']));
+        $this->assertGreaterThan(0, $ok['total']);
+    }
+
+    public function testPaginationPagesAreDisjoint(): void
+    {
+        $page1 = $this->repo->listPublished(
+            'php',
+            ListQuery::fromArray(['page' => '1', 'per_page' => '5', 'sort' => 'published_at', 'order' => 'desc'])
+        );
+        $page2 = $this->repo->listPublished(
+            'php',
+            ListQuery::fromArray(['page' => '2', 'per_page' => '5', 'sort' => 'published_at', 'order' => 'desc'])
+        );
+
+        $ids1 = array_column($page1['items'], 'id');
+        $ids2 = array_column($page2['items'], 'id');
+        $this->assertSame([], array_intersect($ids1, $ids2));
+        $this->assertSame($page1['total'], $page2['total']);
+    }
+
+    public function testLongSlugArticleIsFindable(): void
+    {
+        $slug = 'very-long-article-title-slug-for-edge-case-wrapping-and-layout-stress-testing-on-home-and-category-pages';
+        $article = $this->repo->findPublishedBySlug($slug);
+        $this->assertNotNull($article);
+        $this->assertSame($slug, $article['slug']);
+        $this->assertGreaterThanOrEqual(2, count($article['categories']));
+    }
+
     public function testIncrementViewsAtomic(): void
     {
         $this->reseedDatabase();

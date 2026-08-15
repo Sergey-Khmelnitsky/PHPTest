@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
+use App\Http\ViewTracker;
 use App\Repositories\ArticleRepository;
 use PDO;
 use Smarty;
@@ -24,8 +25,13 @@ final class ArticleController
             return;
         }
 
-        $repo->incrementViews((int) $article['id']);
-        $article['views'] = (int) $article['views'] + 1;
+        $articleId = (int) $article['id'];
+        $counted = ViewTracker::trackOnce($articleId, static function () use ($repo, $articleId): void {
+            $repo->incrementViews($articleId);
+        });
+        if ($counted) {
+            $article['views'] = (int) $article['views'] + 1;
+        }
 
         $related = $repo->related($slug, 3);
 

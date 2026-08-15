@@ -7,7 +7,12 @@ use App\Controllers\Api\CategoryApiController;
 use App\Controllers\ArticleController;
 use App\Controllers\CategoryController;
 use App\Controllers\HomeController;
+use App\ErrorHandler;
 use App\Router;
+
+require dirname(__DIR__) . '/vendor/autoload.php';
+
+ErrorHandler::register();
 
 /** @var array{pdo: PDO, smarty: Smarty} $app */
 $app = require dirname(__DIR__) . '/src/bootstrap.php';
