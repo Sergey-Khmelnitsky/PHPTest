@@ -4,28 +4,34 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
+use App\Repositories\ArticleRepository;
+use App\Repositories\CategoryRepository;
 use PDO;
 use Smarty;
-use Throwable;
 
 final class HomeController
 {
     public function index(Smarty $smarty, PDO $pdo, array $params = []): void
     {
-        $dbOk = false;
-        $dbMessage = '';
+        unset($params);
 
-        try {
-            $version = $pdo->query('SELECT VERSION()')->fetchColumn();
-            $dbOk = true;
-            $dbMessage = 'Connected, MySQL ' . $version;
-        } catch (Throwable $e) {
-            $dbMessage = $e->getMessage();
+        $categories = new CategoryRepository($pdo);
+        $articles = new ArticleRepository($pdo);
+
+        $categoryList = $categories->listWithPublishedArticles();
+        $ids = array_map(static fn (array $c): int => $c['id'], $categoryList);
+        $byCategory = $articles->latestPublishedByCategoryIds($ids, 3);
+
+        $sections = [];
+        foreach ($categoryList as $category) {
+            $sections[] = [
+                'category' => $category,
+                'articles' => $byCategory[$category['id']] ?? [],
+            ];
         }
 
-        $smarty->assign('page_title', 'Blogy. — каркас');
-        $smarty->assign('db_ok', $dbOk);
-        $smarty->assign('db_message', $dbMessage);
+        $smarty->assign('page_title', 'Blogy.');
+        $smarty->assign('sections', $sections);
         $smarty->assign('content_template', 'home.tpl');
         $smarty->display('layouts/main.tpl');
     }

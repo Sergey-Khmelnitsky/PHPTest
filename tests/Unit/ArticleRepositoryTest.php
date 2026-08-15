@@ -130,6 +130,36 @@ final class ArticleRepositoryTest extends DatabaseTestCase
         $this->assertStringContainsString('<script>alert("xss")</script>', $article['body']);
     }
 
+    public function testLatestPublishedByCategoryIdsLimitsAndOrder(): void
+    {
+        $pdo = $this->pdo();
+        $ids = $pdo->query(
+            "SELECT id, slug FROM categories WHERE slug IN ('php', 'singleton', 'empty-drafts')"
+        )->fetchAll();
+        $bySlug = [];
+        foreach ($ids as $row) {
+            $bySlug[$row['slug']] = (int) $row['id'];
+        }
+
+        $grouped = $this->repo->latestPublishedByCategoryIds(
+            [$bySlug['php'], $bySlug['singleton'], $bySlug['empty-drafts']],
+            3
+        );
+
+        $this->assertCount(3, $grouped[$bySlug['php']]);
+        $this->assertCount(1, $grouped[$bySlug['singleton']]);
+        $this->assertSame([], $grouped[$bySlug['empty-drafts']]);
+
+        $phpDates = array_column($grouped[$bySlug['php']], 'published_at');
+        $sorted = $phpDates;
+        rsort($sorted);
+        $this->assertSame($sorted, $phpDates);
+
+        foreach ($grouped[$bySlug['php']] as $article) {
+            $this->assertNotSame('scheduled-article-tomorrow', $article['slug']);
+        }
+    }
+
     public function testIncrementViewsAtomic(): void
     {
         $this->reseedDatabase();

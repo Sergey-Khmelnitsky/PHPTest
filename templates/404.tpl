@@ -1,5 +1,5 @@
-<section>
+<section class="error-page">
     <h1>404</h1>
-    <p>Страница не найдена.</p>
-    <p><a href="/">← На главную</a></p>
+    <p>Page not found.</p>
+    <p><a href="/">← Back to home</a></p>
 </section>

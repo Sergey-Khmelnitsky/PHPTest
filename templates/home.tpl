@@ -1,16 +1,17 @@
-<section class="bootstrap-status">
-    <h1>Каркас приложения готов</h1>
-    <p>
-        Smarty и роутер работают.
-        {if $db_ok}
-            <span class="ok">{$db_message}</span>
-        {else}
-            <span class="fail">{$db_message}</span>
-        {/if}
-    </p>
-    <ul>
-        <li><a href="/">/</a> — главная (stub)</li>
-        <li><a href="/category/php">/category/php</a> — категория (stub)</li>
-        <li><a href="/article/singleton-only-article">/article/singleton-only-article</a> — статья (stub)</li>
-    </ul>
-</section>
+{if $sections|@count == 0}
+    <p class="empty-state">No published categories yet.</p>
+{else}
+    {foreach from=$sections item=section}
+        <section class="category-section">
+            <div class="category-section__head">
+                <h2 class="category-section__title">{$section.category.name}</h2>
+                <a class="category-section__all" href="/category/{$section.category.slug|escape:'url'}">View All</a>
+            </div>
+            <div class="article-grid">
+                {foreach from=$section.articles item=article}
+                    {include file='partials/article_card.tpl' article=$article}
+                {/foreach}
+            </div>
+        </section>
+    {/foreach}
+{/if}

@@ -8,7 +8,9 @@
 </head>
 <body>
     <header class="site-header">
-        <a class="brand" href="/">Blogy.</a>
+        <div class="site-header__inner">
+            <a class="brand" href="/">Blogy.</a>
+        </div>
     </header>
 
     <main class="site-main">

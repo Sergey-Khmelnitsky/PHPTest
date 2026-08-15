@@ -114,6 +114,66 @@ final class ArticleRepository
     }
 
     /**
+     * Latest published articles per category (one query, window function).
+     *
+     * @param list<int> $categoryIds
+     * @return array<int, list<array<string, mixed>>> map category_id => summaries
+     */
+    public function latestPublishedByCategoryIds(array $categoryIds, int $limit = 3): array
+    {
+        if ($categoryIds === [] || $limit < 1) {
+            return [];
+        }
+
+        $placeholders = [];
+        $params = [];
+        foreach (array_values($categoryIds) as $i => $id) {
+            $key = 'cid' . $i;
+            $placeholders[] = ':' . $key;
+            $params[$key] = (int) $id;
+        }
+
+        $inList = implode(', ', $placeholders);
+
+        $sql = <<<SQL
+            SELECT id, title, slug, description, image, views, published_at, category_id
+            FROM (
+                SELECT a.id, a.title, a.slug, a.description, a.image, a.views, a.published_at,
+                       ac.category_id,
+                       ROW_NUMBER() OVER (
+                           PARTITION BY ac.category_id
+                           ORDER BY a.published_at DESC, a.id DESC
+                       ) AS rn
+                FROM articles a
+                INNER JOIN article_categories ac ON ac.article_id = a.id
+                WHERE a.published_at <= NOW()
+                  AND ac.category_id IN ({$inList})
+            ) ranked
+            WHERE rn <= :limit
+            ORDER BY category_id ASC, published_at DESC, id DESC
+        SQL;
+
+        $stmt = $this->pdo->prepare($sql);
+        foreach ($params as $key => $value) {
+            $stmt->bindValue($key, $value, PDO::PARAM_INT);
+        }
+        $stmt->bindValue('limit', $limit, PDO::PARAM_INT);
+        $stmt->execute();
+
+        $grouped = [];
+        foreach ($categoryIds as $id) {
+            $grouped[(int) $id] = [];
+        }
+
+        foreach ($stmt->fetchAll() as $row) {
+            $categoryId = (int) $row['category_id'];
+            $grouped[$categoryId][] = $this->mapSummary($row);
+        }
+
+        return $grouped;
+    }
+
+    /**
      * Up to 3 related published articles from shared categories.
      *
      * @return list<array<string, mixed>>
